@@ -2,7 +2,7 @@
 
 const int c109 = 1000000000;
 
-int Mx(const int& a, const int& b) { return (a > b) ? a : b; }
+int Mx(int a, int b) { return (a > b) ? a : b; }
 
 struct Link {
   int z;
@@ -20,7 +20,7 @@ void Destr(Link* z) {
   delete z;
 }
 
-int LowerBound(const int& x, Link*& z) {
+int LowerBound(int x, Link*& z) {
   if (z->h == 0) {
     return -1;
   }
@@ -37,7 +37,7 @@ int LowerBound(const int& x, Link*& z) {
   return LowerBound(x, z->r);
 }
 
-void Insert(const int& x, Link*& z) {
+void Insert(int x, Link*& z) {
   if (z->h == 0) {
     z->z = x;
     z->h = 1;
@@ -56,6 +56,16 @@ void Insert(const int& x, Link*& z) {
   if (x < z->z) {
     Insert(x, z->l);
     if (z->l->h > z->r->h) {
+      if (z->l->r->h > z->l->l->h) {
+        Link* nzl = z->l->r;
+        Link* nzll = z->l;
+        Link* nzllr = z->l->r->l;
+        z->l = nzl;
+        z->l->l = nzll;
+        z->l->l->r = nzllr;
+        z->l->l->h = 1 + Mx(z->l->l->l->h, z->l->l->r->h);
+        z->l->h = 1 + Mx(z->l->l->h, z->l->r->h);
+      }
       Link* nz = z->l;
       Link* nzr = z;
       Link* nzrl = z->l->r;
@@ -69,6 +79,16 @@ void Insert(const int& x, Link*& z) {
   }
   Insert(x, z->r);
   if (z->l->h < z->r->h) {
+    if (z->r->l->h > z->r->r->h) {
+      Link* nzr = z->r->l;
+      Link* nzrr = z->r;
+      Link* nzrrl = z->r->l->r;
+      z->r = nzr;
+      z->r->r = nzrr;
+      z->r->r->l = nzrrl;
+      z->r->r->h = 1 + Mx(z->r->r->l->h, z->r->r->r->h);
+      z->r->h = 1 + Mx(z->r->l->h, z->r->r->h);
+    }
     Link* nz = z->r;
     Link* nzl = z;
     Link* nzlr = z->r->l;
